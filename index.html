@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Agendamento - Login</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border: 4px solid white;
+        }
+
+        .logo h1 {
+            color: white;
+            margin-top: 15px;
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .logo p {
+            color: rgba(255,255,255,0.9);
+            font-size: 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab i {
+            display: block;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .tab.active {
+            color: #667eea;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading i {
+            font-size: 40px;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Mensagens */
+        .mensagem {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .mensagem.active {
+            display: block;
+        }
+
+        .mensagem.erro {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .mensagem.sucesso {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        /* Recuperar senha */
+        .forgot-password {
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        /* Estilo especial para opção Master */
+        option[value="master"] {
+            background: linear-gradient(135deg, #ffd700, #ffa500);
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+
+        /* Responsivo */
+        @media (max-width: 480px) {
+            .logo img {
+                width: 80px;
+                height: 80px;
+            }
+
+            .logo h1 {
+                font-size: 24px;
+            }
+
+            .tab {
+                padding: 15px;
+            }
+
+            .tab i {
+                font-size: 20px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="image1.png" alt="Logo">
+            <h1>Agendamento Fácil</h1>
+            <p>Faça login para acessar sua conta</p>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('login')">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    Login
+                </div>
+                <div class="tab" onclick="switchTab('cadastro')">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Cadastro
+                </div>
+            </div>
+
+            <!-- Login Tab -->
+            <div id="login-tab" class="tab-content active">
+                <div id="loginMensagem" class="mensagem"></div>
+                
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Tipo de Usuário</label>
+                        <select id="loginTipo" required>
+                            <option value="cliente">👤 Cliente</option>
+                            <option value="empresa">🏢 Empresa</option>
+                            <option value="master">👑 Master (Administrador)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>E-mail</label>
+                        <input type="email" id="loginEmail" required placeholder="seu@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Senha</label>
+                        <input type="password" id="loginSenha" required placeholder="••••••••">
+                    </div>
+
+                    <div class="forgot-password">
+                        <a href="#" onclick="recuperarSenha()">Esqueceu a senha?</a>
+                    </div>
+
+                    <!-- Loading -->
+                    <div id="loginLoading" class="loading">
+                        <i class="fa-solid fa-circle-notch"></i>
+                        <p style="margin-top: 10px;">Verificando...</p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="btnLogin">Entrar</button>
+                </form>
+
+                <div class="link">
+                    <a onclick="switchTab('cadastro')">Não tem uma conta? Cadastre-se</a>
+                </div>
+            </div>
+
+            <!-- Cadastro Tab -->
+            <div id="cadastro-tab" class="tab-content">
+                <div id="cadastroMensagem" class="mensagem"></div>
+
+                <form id="cadastroForm" onsubmit="handleCadastro(event)">
+                    <div class="form-group">
+                        <label>Tipo de Cadastro *</label>
+                        <select id="tipoCadastro" required onchange="toggleCamposEmpresa()">
+                            <option value="cliente">👤 Cliente</option>
+                            <option value="empresa">🏢 Empresa</option>
+                        </select>
+                    </div>
+
+                    <!-- Campos Cliente -->
+                    <div id="camposCliente">
+                        <div class="form-group">
+                            <label>Nome Completo *</label>
+                            <input type="text" id="clienteNome" placeholder="Digite seu nome completo">
+                        </div>
+                        <div class="form-group">
+                            <label>Telefone *</label>
+                            <input type="tel" id="clienteTelefone" placeholder="(11) 99999-9999">
+                        </div>
+                    </div>
+
+                    <!-- Campos Empresa -->
+                    <div id="camposEmpresa" style="display: none;">
+                        <div class="form-group">
+                            <label>Nome da Empresa *</label>
+                            <input type="text" id="empresaNome" placeholder="Digite o nome da empresa">
+                        </div>
+                        <div class="form-group">
+                            <label>CNPJ *</label>
+                            <input type="text" id="empresaCnpj" placeholder="00.000.000/0000-00" maxlength="18">
+                        </div>
+                        <div class="form-group">
+                            <label>Telefone *</label>
+                            <input type="tel" id="empresaTelefone" placeholder="(11) 99999-9999">
+                        </div>
+                        <div class="form-group">
+                            <label>Endereço *</label>
+                            <input type="text" id="empresaEndereco" placeholder="Rua, número, bairro">
+                        </div>
+                    </div>
+
+                    <!-- Campos comuns -->
+                    <div class="form-group">
+                        <label>E-mail *</label>
+                        <input type="email" id="email" required placeholder="seu@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Senha *</label>
+                        <input type="password" id="senha" required minlength="6" placeholder="Mínimo 6 caracteres">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Confirmar Senha *</label>
+                        <input type="password" id="confirmarSenha" required minlength="6" placeholder="Digite a senha novamente">
+                    </div>
+
+                    <div class="loading" id="cadastroLoading">
+                        <i class="fa-solid fa-circle-notch"></i>
+                        <p style="margin-top: 10px;">Processando...</p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="btnCadastro">Finalizar Cadastro</button>
+                </form>
+
+                <div class="link">
+                    <a onclick="switchTab('login')">Já tem uma conta? Faça login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONSTANTES
+        const API_BASE_URL = 'http://localhost/PROJETOS/PROJETO%201';
+
+        // Funções de utilidade
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelector('.tab').classList.add('active');
+                document.getElementById('login-tab').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('cadastro-tab').classList.add('active');
+            }
+        }
+
+        function toggleCamposEmpresa() {
+            const tipo = document.getElementById('tipoCadastro').value;
+            const camposCliente = document.getElementById('camposCliente');
+            const camposEmpresa = document.getElementById('camposEmpresa');
+            
+            if (tipo === 'cliente') {
+                camposCliente.style.display = 'block';
+                camposEmpresa.style.display = 'none';
+                
+                document.getElementById('empresaNome').required = false;
+                document.getElementById('empresaCnpj').required = false;
+                document.getElementById('empresaTelefone').required = false;
+                document.getElementById('empresaEndereco').required = false;
+                
+                document.getElementById('clienteNome').required = true;
+                document.getElementById('clienteTelefone').required = true;
+            } else {
+                camposCliente.style.display = 'none';
+                camposEmpresa.style.display = 'block';
+                
+                document.getElementById('empresaNome').required = true;
+                document.getElementById('empresaCnpj').required = true;
+                document.getElementById('empresaTelefone').required = true;
+                document.getElementById('empresaEndereco').required = true;
+                
+                document.getElementById('clienteNome').required = false;
+                document.getElementById('clienteTelefone').required = false;
+            }
+        }
+
+        function mostrarMensagem(tipo, texto, elemento = 'loginMensagem') {
+            const msg = document.getElementById(elemento);
+            msg.className = `mensagem ${tipo} active`;
+            msg.textContent = texto;
+            
+            setTimeout(() => {
+                msg.classList.remove('active');
+            }, 5000);
+        }
+
+        // FUNÇÃO DE LOGIN CORRIGIDA
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const tipo = document.getElementById('loginTipo').value;
+            const email = document.getElementById('loginEmail').value;
+            const senha = document.getElementById('loginSenha').value;
+            
+            // Validação básica
+            if (!email || !senha) {
+                mostrarMensagem('erro', 'Preencha todos os campos!', 'loginMensagem');
+                return;
+            }
+            
+            // Mostrar loading
+            const loading = document.getElementById('loginLoading');
+            const btnLogin = document.getElementById('btnLogin');
+            loading.classList.add('active');
+            btnLogin.disabled = true;
+            
+            try {
+                // Fazer requisição para a API
+                const response = await fetch(`${API_BASE_URL}/api/login.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        senha: senha,
+                        tipo: tipo
+                    })
+                });
+                
+                const result = await response.json();
+                console.log('Resposta da API:', result);
+                
+                // Esconder loading
+                loading.classList.remove('active');
+                btnLogin.disabled = false;
+                
+                if (result.success) {
+                    // Salvar dados do usuário
+                    localStorage.setItem('usuarioLogado', JSON.stringify(result.data));
+                    
+                    // Mostrar mensagem de sucesso
+                    mostrarMensagem('sucesso', 'Login realizado! Redirecionando...', 'loginMensagem');
+                    
+                    // Redirecionar após 1 segundo
+                    setTimeout(() => {
+                        window.location.href = result.data.redirect;
+                    }, 1000);
+                } else {
+                    // Mostrar erro
+                    mostrarMensagem('erro', result.message, 'loginMensagem');
+                }
+            } catch (error) {
+                console.error('Erro detalhado:', error);
+                loading.classList.remove('active');
+                btnLogin.disabled = false;
+                mostrarMensagem('erro', 'Erro de conexão com o servidor', 'loginMensagem');
+            }
+        }
+
+        // FUNÇÃO DE CADASTRO CORRIGIDA
+        async function handleCadastro(event) {
+            event.preventDefault();
+            
+            const tipo = document.getElementById('tipoCadastro').value;
+            const email = document.getElementById('email').value;
+            const senha = document.getElementById('senha').value;
+            const confirmarSenha = document.getElementById('confirmarSenha').value;
+            
+            // Validar senhas
+            if (senha !== confirmarSenha) {
+                mostrarMensagem('erro', 'As senhas não coincidem!', 'cadastroMensagem');
+                return;
+            }
+            
+            // Validar campos obrigatórios
+            if (tipo === 'cliente') {
+                if (!document.getElementById('clienteNome').value || !document.getElementById('clienteTelefone').value) {
+                    mostrarMensagem('erro', 'Preencha todos os campos!', 'cadastroMensagem');
+                    return;
+                }
+            } else {
+                if (!document.getElementById('empresaNome').value || 
+                    !document.getElementById('empresaCnpj').value || 
+                    !document.getElementById('empresaTelefone').value || 
+                    !document.getElementById('empresaEndereco').value) {
+                    mostrarMensagem('erro', 'Preencha todos os campos da empresa!', 'cadastroMensagem');
+                    return;
+                }
+            }
+            
+            // Montar objeto com dados do formulário
+            const dados = {
+                tipo: tipo,
+                nome: tipo === 'cliente' ? 
+                    document.getElementById('clienteNome').value : 
+                    document.getElementById('empresaNome').value,
+                email: email,
+                senha: senha,
+                telefone: tipo === 'cliente' ? 
+                    document.getElementById('clienteTelefone').value : 
+                    document.getElementById('empresaTelefone').value
+            };
+            
+            // Se for empresa, adicionar campos específicos
+            if (tipo === 'empresa') {
+                dados.cnpj = document.getElementById('empresaCnpj').value;
+                dados.endereco = document.getElementById('empresaEndereco').value;
+                dados.plano = 'basico';
+            }
+            
+            // Mostrar loading
+            const loading = document.getElementById('cadastroLoading');
+            const btnCadastro = document.getElementById('btnCadastro');
+            loading.classList.add('active');
+            btnCadastro.disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/cadastro.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dados)
+                });
+                
+                const result = await response.json();
+                
+                // Esconder loading
+                loading.classList.remove('active');
+                btnCadastro.disabled = false;
+                
+                if (result.success) {
+                    mostrarMensagem('sucesso', 'Cadastro realizado com sucesso!', 'cadastroMensagem');
+                    
+                    // Limpar formulário
+                    document.getElementById('cadastroForm').reset();
+                    
+                    // Voltar para aba de login após 2 segundos
+                    setTimeout(() => {
+                        switchTab('login');
+                    }, 2000);
+                } else {
+                    mostrarMensagem('erro', result.message, 'cadastroMensagem');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                loading.classList.remove('active');
+                btnCadastro.disabled = false;
+                mostrarMensagem('erro', 'Erro de conexão com o servidor', 'cadastroMensagem');
+            }
+        }
+
+        function recuperarSenha() {
+            const email = prompt('Digite seu e-mail para recuperar a senha:');
+            if (email) {
+                alert('Funcionalidade em desenvolvimento. Por enquanto, use as senhas padrão: admin123 (master) ou 123456 (demo)');
+            }
+        }
+
+        // Formatações
+        document.getElementById('empresaCnpj')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 14) {
+                value = value.replace(/^(\d{2})(\d)/, '$1.$2');
+                value = value.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+                value = value.replace(/\.(\d{3})(\d)/, '.$1/$2');
+                value = value.replace(/(\d{4})(\d)/, '$1-$2');
+                e.target.value = value;
+            }
+        });
+
+        document.getElementById('empresaTelefone')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                value = value.replace(/^(\d{2})(\d)/, '($1) $2');
+                value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                e.target.value = value;
+            }
+        });
+
+        document.getElementById('clienteTelefone')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                value = value.replace(/^(\d{2})(\d)/, '($1) $2');
+                value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                e.target.value = value;
+            }
+        });
+    </script>
+</body>
+</html>

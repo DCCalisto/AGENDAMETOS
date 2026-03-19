@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamento de Clientes</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Estilos adicionais para proteção de login */
+        .login-required {
+            position: relative;
+        }
+        
+        .login-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: 30px;
+        }
+        
+        .login-message {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .login-message i {
+            font-size: 60px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .login-message h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .login-message p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .login-message .btn-login {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .login-message .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+        }
+        
+        /* Loading spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Status do usuário no header */
+        .user-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-status .logout-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .user-status .logout-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .user-status .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f0f2ff;
+            padding: 5px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+        
+        .user-status .user-info i {
+            font-size: 24px;
+            color: #667eea;
+        }
+        
+        .user-status .user-info span {
+            color: #333;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    
+    <header class="header">
+        <a href="image1.png" class="logo">
+            <img src="image1.png" alt="">
+        </a>
+
+        <ul class="nav-links">
+            <li>
+                <a href="#servicos">Serviços</a>
+            </li>
+            <li>
+                <a href="#agendar">Agendar</a>
+            </li>
+            <li>
+                <a href="#historico">Histórico</a>
+            </li>
+            <li>
+                <a href="#contato">Contatos</a>
+            </li>
+        </ul>
+        
+        <i class="fa-solid fa-bars" id="menu-icon"></i>
+    
+        <!-- Área do usuário logado -->
+        <div class="user-status" id="userStatus">
+            <!-- Será preenchido via JavaScript -->
+        </div>
+    </header>
+
+    <!-- Loading inicial -->
+    <div id="loading" class="loading-container" style="display: none; text-align: center; margin-top: 150px;">
+        <div class="loading-spinner"></div>
+        <p style="margin-top: 20px; color: #666;">Carregando...</p>
+    </div>
+
+    <!-- Conteúdo principal (protegido) -->
+    <div id="mainContent" style="display: none;">
+        <section id="agendamento" class="agendamento">
+            <div class="titulo">
+                <i class="fa-solid fa-calendar"></i>
+                <span>Agendamento</span>
+            </div>
+            
+            <div class="info-box">
+                <!-- Select de Empresas -->
+                <select id="empresa" class="select-empresa" onchange="carregarServicosEmpresa()">
+                    <option value="">Carregando empresas...</option>
+                </select>
+
+                <!-- Select de Serviços -->
+                <select id="servico" class="select-servico" style="display: none;" onchange="atualizarPrecoDuracao()">
+                    <option value="">Selecione um serviço</option>
+                </select>
+
+                <!-- Informações do serviço -->
+                <div id="info-servico" class="info-servico" style="display: none;">
+                    <p><i class="fa-regular fa-clock"></i> Duração: <span id="duracao-servico"></span></p>
+                    <p><i class="fa-solid fa-tag"></i> Valor: <span id="valor-servico"></span></p>
+                </div>
+
+                <!-- Nome do cliente (preenchido automaticamente) -->
+                <input type="text" id="nome" placeholder="Seu nome" readonly style="background: #f8f9fa; cursor: not-allowed;">
+
+                <!-- Campos de data e hora -->
+                <input type="date" id="data" min="">
+                <input type="time" id="hora">
+
+                <!-- Resumo do agendamento -->
+                <div id="resumo-agendamento" class="resumo-agendamento" style="display: none;">
+                    <h4><i class="fa-solid fa-receipt"></i> Resumo do Agendamento</h4>
+                    <p><strong>Empresa:</strong> <span id="resumo-empresa"></span></p>
+                    <p><strong>Serviço:</strong> <span id="resumo-servico"></span></p>
+                    <p><strong>Valor:</strong> <span id="resumo-valor"></span></p>
+                    <p><strong>Tempo total:</strong> <span id="resumo-tempo"></span></p>
+                </div>
+
+                <button onclick="agenda()" id="btn-agendar">Agendar</button>
+            </div>
+        </section>
+
+        <section id="agendamentos" class="agendamentos">
+            <div class="agendamento-info">
+                <div class="programado">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <h2>Meus Agendamentos</h2>
+                </div>
+
+                <div id="lista-agendamentos" class="lista-agendamentos">
+                    <p class="mensagem-vazia">
+                        <i class="fa-regular fa-calendar-xmark"></i>
+                        Carregando seus agendamentos...
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal para detalhes do agendamento -->
+    <div id="modal-detalhes" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detalhes do Agendamento</h3>
+                <span class="close" onclick="fecharModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Conteúdo dinâmico -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de login necessário -->
+    <div id="loginRequiredModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-lock" style="color: #667eea;"></i> Login Necessário</h3>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 30px;">
+                <i class="fa-solid fa-circle-user" style="font-size: 80px; color: #667eea; margin-bottom: 20px;"></i>
+                <h2 style="color: #333; margin-bottom: 15px;">Faça login para continuar</h2>
+                <p style="color: #666; margin-bottom: 25px;">Você precisa estar logado para acessar a área de agendamentos.</p>
+                <button onclick="window.location.href='login.html'" class="btn-login" style="padding: 15px 40px; font-size: 18px;">
+                    Ir para Login
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- No header, alterar o link do login -->
+<div class="user-container" onclick="verPerfil()" style="cursor: pointer;">
+    <a href="#" class="user-icon">
+        <i class="fa-solid fa-circle-user"></i>
+    </a>
+    <span class="user-name" id="userNameDisplay">Carregando...</span>
+</div>
+
+            
+    <script src="script.js"></script>
+    
+</body>
+</html>
